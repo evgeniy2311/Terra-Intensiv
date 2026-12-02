@@ -19,6 +19,7 @@
 import hashlib
 import json
 import argparse
+import decimal
 import re
 import sys
 from pathlib import Path
@@ -167,6 +168,10 @@ def mask_text(text, slovar, stats):
 def set_paragraph_text(para, novyi_text):
     for run in list(para.runs):
         run.text = ""
+    # текст внутри ссылок тоже очищаем, иначе он останется рядом с меткой
+    for ssylka in getattr(para, "hyperlinks", []) or []:
+        for run in ssylka.runs:
+            run.text = ""
     if para.runs:
         para.runs[0].text = novyi_text
     else:
@@ -197,12 +202,42 @@ def process_docx(path, slovar, stats, otsutstvuyut):
                 if novyi != para.text:
                     set_paragraph_text(para, novyi)
 
-    obrabotat_paragrafy(doc.paragraphs)
-    for table in doc.tables:
-        for row in table.rows:
-            for cell in row.cells:
-                obrabotat_paragrafy(cell.paragraphs)
+    def obrabotat_blok(blok):
+        # абзацы и таблицы, включая таблицы внутри ячеек
+        obrabotat_paragrafy(blok.paragraphs)
+        for table in blok.tables:
+            for row in table.rows:
+                for cell in row.cells:
+                    obrabotat_blok(cell)
+
+    obrabotat_blok(doc)
+    # колонтитулы: обычные, первой страницы и чётных страниц
+    for section in doc.sections:
+        for imya in ("header", "first_page_header", "even_page_header",
+                     "footer", "first_page_footer", "even_page_footer"):
+            kolontitul = getattr(section, imya, None)
+            if kolontitul is not None and not kolontitul.is_linked_to_previous:
+                obrabotat_blok(kolontitul)
+    # свойства файла: автор, заголовок и прочее
+    svoystva = doc.core_properties
+    for pole in ("author", "last_modified_by", "title", "subject", "keywords", "comments", "category"):
+        znachenie = getattr(svoystva, pole, None)
+        if isinstance(znachenie, str) and znachenie.strip():
+            setattr(svoystva, pole, mask_text(znachenie, slovar, stats))
     return doc
+
+
+def kak_tekst(znachenie):
+    """Число из ячейки как строка без 1e+10 и без .0 у целых. Иначе None."""
+    if isinstance(znachenie, bool):
+        return None
+    if isinstance(znachenie, int):
+        return str(znachenie)
+    if isinstance(znachenie, float) and znachenie.is_integer():
+        return str(int(znachenie))
+    if isinstance(znachenie, decimal.Decimal) and znachenie == znachenie.to_integral_value():
+        return str(int(znachenie))
+    return None
 
 
 def process_xlsx(path, slovar, stats, otsutstvuyut):
@@ -223,12 +258,33 @@ def process_xlsx(path, slovar, stats, otsutstvuyut):
         return None
 
     for list_ in wb.worksheets:
+        novoe_imya = mask_text(list_.title, slovar, stats)
+        if novoe_imya != list_.title:
+            list_.title = novoe_imya[:31]
         for row in list_.iter_rows():
             for cell in row:
                 if isinstance(cell.value, str) and cell.value.strip():
                     novoe = mask_text(cell.value, slovar, stats)
                     if novoe != cell.value:
                         cell.value = novoe
+                else:
+                    # телефоны, ИНН и счета часто хранятся числом
+                    tekst = kak_tekst(cell.value)
+                    if tekst:
+                        novoe = mask_text(tekst, slovar, stats)
+                        if novoe != tekst:
+                            cell.value = novoe
+                if cell.comment is not None and cell.comment.text:
+                    novoe = mask_text(cell.comment.text, slovar, stats)
+                    if novoe != cell.comment.text:
+                        cell.comment.text = novoe
+                    if cell.comment.author:
+                        cell.comment.author = mask_text(cell.comment.author, slovar, stats)
+    svoystva = wb.properties
+    for pole in ("creator", "lastModifiedBy", "title", "subject", "keywords", "description", "category"):
+        znachenie = getattr(svoystva, pole, None)
+        if isinstance(znachenie, str) and znachenie.strip():
+            setattr(svoystva, pole, mask_text(znachenie, slovar, stats))
     return wb
 
 

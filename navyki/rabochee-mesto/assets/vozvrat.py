@@ -91,11 +91,20 @@ def process_docx(path, metka_to_zn, ne_naideno):
                     restore_paragraph_text(para, novyi)
                     changed = True
 
-    obrabotat_paragrafy(doc.paragraphs)
-    for table in doc.tables:
-        for row in table.rows:
-            for cell in row.cells:
-                obrabotat_paragrafy(cell.paragraphs)
+    def obrabotat_blok(blok):
+        obrabotat_paragrafy(blok.paragraphs)
+        for table in blok.tables:
+            for row in table.rows:
+                for cell in row.cells:
+                    obrabotat_blok(cell)
+
+    obrabotat_blok(doc)
+    for section in doc.sections:
+        for imya in ("header", "first_page_header", "even_page_header",
+                     "footer", "first_page_footer", "even_page_footer"):
+            kolontitul = getattr(section, imya, None)
+            if kolontitul is not None and not kolontitul.is_linked_to_previous:
+                obrabotat_blok(kolontitul)
     return doc if changed else None
 
 
@@ -117,6 +126,10 @@ def process_xlsx(path, metka_to_zn, ne_naideno):
 
     changed = False
     for list_ in wb.worksheets:
+        novoe_imya = restore_text(list_.title, metka_to_zn, ne_naideno)
+        if novoe_imya != list_.title:
+            list_.title = novoe_imya[:31]
+            changed = True
         for row in list_.iter_rows():
             for cell in row:
                 if isinstance(cell.value, str) and cell.value.strip():
