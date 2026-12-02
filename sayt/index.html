@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Собираем ИИ-агента</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, warm and clear, for beginners 20-70
+   IDEA a guided route through a chat: each stop shows the phrase you send as a chat bubble and what happens next
+   PICTURE hero: a chat window mock with the first real exchange + three-stage route ribbon
+   COLOUR deep blue field (AI), orange (you), white ground, pale blue panels
+   TYPE Unbounded display + Golos Text body (both Cyrillic)
+   LAYOUT laptop: hero split text / chat mock, sticky stage nav, steps in one wide column; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1020);--ink:light-dark(#141a2e,#edf0f8);--soft:light-dark(#56607a,#a2abc2);--line:light-dark(#e2e7f2,#252c44);--blue:light-dark(#1d4ed8,#6b93ff);--deep:light-dark(#1238c9,#16245e);--pale:light-dark(#f1f5ff,#131a33);--or:light-dark(#f26a1b,#ff9150);--orpale:light-dark(#fff2e9,#33200f);--green:light-dark(#0f9b63,#3fd197);--card:light-dark(#ffffff,#121829)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 "Golos Text",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:Unbounded,"Golos Text",sans-serif;letter-spacing:-.02em;line-height:1.1}
+a{color:var(--blue)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--pale);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.hero{background:var(--deep);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3.5rem)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(32px,4.6vw,52px);font-weight:800;margin:0 0 18px}
+.hero p{font-size:19px;margin:0 0 22px;color:#dfe7ff}
+.rules{display:grid;gap:10px}
+.rules div{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:#eef2ff}
+.rules b{color:#fff}
+.rules i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--or);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;color:#fff}
+.chat{background:#fff;color:#141a2e;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,30,.35);overflow:hidden}
+.chat .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #e6eaf3;font-size:14px;color:#56607a}
+.chat .bar span{width:11px;height:11px;border-radius:50%;background:#e4e8f1}
+.chat .bar b{margin-left:6px;color:#141a2e;font-weight:500}
+.msgs{padding:18px 16px;display:grid;gap:12px;font-size:15px;line-height:1.5}
+.me{justify-self:end;background:var(--or);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px;max-width:85%}
+.ai{justify-self:start;background:#f1f5ff;padding:10px 14px;border-radius:16px 16px 16px 4px;max-width:92%}
+.ai small{display:block;color:#1d4ed8;font-weight:700;font-size:12px;margin-bottom:2px}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.nav .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nav a{text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;padding:7px 14px;border-radius:999px;background:var(--pale);white-space:nowrap}
+.nav a b{color:var(--blue)}
+.nav .prog{margin-left:auto;font-size:14px;color:var(--soft)}
+.stage{margin:8px 0 28px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:end}
+.stage .big{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(44px,6vw,72px);color:var(--blue);line-height:.9;grid-row:span 2}
+.stage h2{font-size:clamp(24px,3vw,34px);margin:0}
+.stage p{margin:0;color:var(--soft)}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);margin-bottom:22px}
+.step.done{border-color:var(--green)}
+.shead{display:flex;gap:16px;align-items:flex-start}
+.num{flex:none;width:48px;height:48px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 19px Unbounded,sans-serif}
+.step.you .num{background:var(--or)}
+.step.done .num{background:var(--green)}
+.shead h3{font-size:clamp(19px,2.2vw,24px);margin:4px 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:13px;font-weight:500;color:var(--soft);background:var(--pale);border-radius:999px;padding:2px 10px}
+.lead{margin:14px 0 0}
+.say{margin:18px 0 6px;display:grid;gap:6px}
+.say .who{font-size:13px;font-weight:700;color:var(--or)}
+.bubble{position:relative;background:var(--orpale);border:2px solid var(--or);border-radius:18px 18px 18px 6px;overflow:hidden}
+.bubble pre{margin:0;padding:14px 16px;font:500 15px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow-y:auto}
+.bubble.short pre{font:700 19px/1.4 "Golos Text",sans-serif;padding:14px 120px 14px 16px}
+.copy{position:absolute;top:8px;right:8px;font:700 14px "Golos Text",sans-serif;border:0;border-radius:10px;background:var(--or);color:#fff;padding:9px 14px;cursor:pointer;min-height:40px}
+.bubble:not(.short) pre{padding-top:56px}
+.copy:hover{filter:brightness(1.08)}
+.copy:focus-visible,.mark:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.three>div{background:var(--pale);border-radius:14px;padding:14px 16px;font-size:16px}
+.three h4{margin:0 0 4px;font-size:14px;font-weight:700;color:var(--blue)}
+.three p{margin:0}
+.three ul{margin:4px 0 0;padding-left:18px}
+.three>div.get{background:var(--orpale)}
+.three>div.get h4{color:var(--or)}
+.folders{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 10px;margin-top:6px;font-size:15px}
+.folders code{font-weight:700;color:var(--blue);background:none;padding:0}
+.warn{margin-top:12px;font-size:15px;color:var(--soft);border-left:3px solid var(--line);padding-left:12px}
+.warn b{color:var(--ink)}
+.mark{margin-top:16px;font:500 15px "Golos Text",sans-serif;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:40px}
+.step.done .mark{border-color:var(--green);color:var(--green);font-weight:700}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.app{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.app b{font-size:18px;display:block}
+.app p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.app.rec{border-color:var(--or);background:var(--orpale)}
+.orca{margin-top:16px;border:2px dashed var(--or);border-radius:18px;padding:16px 18px}
+.orca h4{margin:0 0 6px;font:700 18px "Golos Text",sans-serif}
+.orca>p{margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin:6px 0 2px}
+.tab{font:700 15px "Golos Text",sans-serif;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 20px;cursor:pointer;min-height:40px}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag{display:inline-block;background:var(--or);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:3px}
+.ready{background:var(--deep);color:#fff;border-radius:22px;padding:clamp(22px,3vw,34px);margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ready .ok{width:60px;height:60px;border-radius:50%;background:var(--green);display:grid;place-items:center;font-size:30px;font-weight:700}
+.ready h3{margin:0 0 6px;font-size:24px}
+.ready p{margin:0;color:#dfe7ff}
+.tint{background:var(--pale)}
+.tint .step{background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;width:38%}
+.scroll{overflow-x:auto}
+.foot{color:var(--soft);font-size:15px;border-top:1px solid var(--line)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.three,.apps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}.shead{gap:12px}.num{width:40px;height:40px;font-size:16px}.bubble.short pre{font-size:17px;padding-right:16px;padding-top:56px}.nav .prog{display:none}td:first-child{width:auto}tr{display:grid}td{border-top:0;padding:4px 0}tr{border-top:1px solid var(--line);padding:8px 0}.ready{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== livelier layer ===== */
+:root{--g1:light-dark(#3d6bff,#5b82ff);--g2:light-dark(#1238c9,#2a3fa8);--o1:light-dark(#ff9a3d,#ffb070);--o2:light-dark(#e8560d,#f2762c);--gr1:light-dark(#22c487,#4fe0a6);--gr2:light-dark(#0b8a57,#169468);--shadow:light-dark(rgba(20,40,120,.10),rgba(0,0,0,.45))}
+.ic{width:1.05em;height:1.05em;flex:none;vertical-align:-.16em}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 88% 12%,rgba(255,145,80,.38),transparent 38%),radial-gradient(circle at 4% 96%,rgba(120,160,255,.45),transparent 42%),var(--deep)}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.13) 1.2px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:linear-gradient(100deg,transparent 30%,#000 100%);mask-image:linear-gradient(100deg,transparent 30%,#000 100%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.rules i{width:32px;height:32px;font-size:15px;background:linear-gradient(140deg,var(--o1),var(--o2));box-shadow:0 0 0 4px rgba(255,145,80,.22)}
+.chat{animation:float 7s ease-in-out infinite}
+.chat .bar .ic{width:16px;height:16px;margin-left:6px;color:#f26a1b}
+.chat .bar .ic+b{margin-left:0}
+.ai small{display:flex;align-items:center;gap:4px}
+.ai small .ic{width:13px;height:13px}
+.msgs>*{animation:msgIn .5s cubic-bezier(.2,.8,.2,1) both}
+.msgs>:nth-child(1){animation-delay:.15s}.msgs>:nth-child(2){animation-delay:.55s}.msgs>:nth-child(3){animation-delay:.95s}.msgs>:nth-child(4){animation-delay:1.35s}.msgs>:nth-child(5){animation-delay:1.75s}
+.typing{justify-self:start;display:flex;gap:5px;background:#f1f5ff;padding:12px 14px;border-radius:16px 16px 16px 4px}
+.typing span{width:7px;height:7px;border-radius:50%;background:#1d4ed8;opacity:.35;animation:dot 1.2s ease-in-out infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+.nav a{display:inline-flex;align-items:center;gap:6px;transition:background .2s,transform .2s}
+.nav a:hover{background:color-mix(in srgb,var(--blue) 14%,var(--pale))}
+.nav a b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:13px;background:radial-gradient(closest-side,var(--pale) 72%,transparent 75%),conic-gradient(var(--green) calc(var(--p,0)*1%),color-mix(in srgb,var(--blue) 22%,transparent) 0)}
+.nav a.full b{background:var(--green);color:#fff}
+.nav .prog{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.nav .prog::before{content:"";width:16px;height:16px;background:var(--green);-webkit-mask:var(--mk-check) center/contain no-repeat;mask:var(--mk-check) center/contain no-repeat}
+.pbar{position:absolute;left:0;right:0;bottom:-1px;height:4px;background:color-mix(in srgb,var(--line) 60%,transparent)}
+.pbar i{display:block;height:100%;width:0;border-radius:0 4px 4px 0;background:linear-gradient(90deg,var(--g1),var(--or),var(--green));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+:root{--mk-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E");--mk-copy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5'/%3E%3C/svg%3E");--mk-circle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3C/svg%3E");--mk-info:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5.5M12 7.6v.2'/%3E%3C/svg%3E");--mk-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 40' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v4M8 12v4M8 22v14M2.5 30.5L8 36l5.5-5.5'/%3E%3C/svg%3E")}
+.stage{position:relative;column-gap:26px}
+[hidden]{display:none!important}
+.app{align-content:start}
+.stage .big{position:relative;padding:0 .12em;background:linear-gradient(160deg,var(--g1) 10%,var(--or) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:clamp(56px,8vw,96px);isolation:isolate}
+.stage .big::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:1.15em;height:1.15em;transform:translate(-50%,-50%);border-radius:50%;background:color-mix(in srgb,var(--blue) 9%,transparent);border:2px dashed color-mix(in srgb,var(--blue) 30%,transparent)}
+.stage .big .ic{position:absolute;right:-.08em;bottom:-.02em;width:34px;height:34px;padding:7px;border-radius:50%;background:var(--or);color:#fff;box-shadow:0 0 0 4px var(--bg)}
+.tint .stage .big .ic{box-shadow:0 0 0 4px var(--pale)}
+.flow{position:relative}
+.flow::before{content:"";position:absolute;z-index:2;left:50%;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M6 13l6 6 6-6'/%3E%3C/svg%3E") center/26px no-repeat,linear-gradient(150deg,var(--o1),var(--o2));box-shadow:0 0 0 6px var(--bg),0 8px 20px rgba(242,106,27,.35);animation:bob 2.2s ease-in-out infinite}
+.step{margin-bottom:52px;transition:border-color .25s,box-shadow .25s,transform .25s}
+.step:hover{border-color:color-mix(in srgb,var(--blue) 35%,var(--line));box-shadow:0 12px 32px -14px var(--shadow)}
+.step+.step::before,.step+.ready::before{content:"";position:absolute;left:calc(clamp(18px,3vw,30px) + 18px);top:-48px;width:18px;height:46px;background:linear-gradient(180deg,var(--blue),var(--or),var(--blue)) 0 0/100% 200%;-webkit-mask:var(--mk-down) center/contain no-repeat;mask:var(--mk-down) center/contain no-repeat;animation:flowdown 1.6s linear infinite}
+.step.done{box-shadow:0 0 0 1px var(--green)}
+.num{width:54px;height:54px;border-radius:16px;font-size:21px;position:relative;background:linear-gradient(145deg,var(--g1),var(--g2));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -6px color-mix(in srgb,var(--blue) 70%,transparent);transition:transform .25s}
+.step:hover .num{transform:rotate(-4deg) scale(1.04)}
+.step.you .num{background:linear-gradient(145deg,var(--o1),var(--o2));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -6px rgba(242,106,27,.7)}
+.step.done .num{background:linear-gradient(145deg,var(--gr1),var(--gr2))}
+.num::after{content:"";position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f9b63' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 0 0 2px var(--green);transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.step.done .num::after{transform:scale(1)}
+.step.pop .num{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+.step.pop,.rv .step.in.pop{animation:glow 1s ease-out}
+.shead h3{margin-top:6px}
+.meta{gap:6px 8px;margin-top:2px}
+.meta span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;color:var(--ink);background:color-mix(in srgb,var(--blue) 8%,var(--pale))}
+.meta .ic{color:var(--blue);width:14px;height:14px}
+.meta .m-you{background:var(--orpale)}.meta .m-you .ic{color:var(--or)}
+.meta .m-ai .ic{color:var(--green)}
+.meter{width:46px;height:7px;flex:none}
+.meter circle{fill:color-mix(in srgb,var(--blue) 22%,transparent)}
+.meter circle.f{fill:var(--blue)}
+.say .who{display:flex;align-items:center;gap:6px}
+.say .who .ic{width:17px;height:17px}
+.bubble{box-shadow:0 8px 22px -14px rgba(242,106,27,.6);transition:box-shadow .25s,transform .25s}
+.bubble:hover{box-shadow:0 12px 28px -12px rgba(242,106,27,.7)}
+.copy{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(140deg,var(--o1),var(--o2));transition:transform .15s,filter .2s}
+.copy::before{content:"";width:16px;height:16px;background:#fff;-webkit-mask:var(--mk-copy) center/contain no-repeat;mask:var(--mk-copy) center/contain no-repeat}
+.copy:active{transform:scale(.95)}
+.copy.ok{background:linear-gradient(140deg,var(--gr1),var(--gr2))}
+.copy.ok::before{-webkit-mask-image:var(--mk-check);mask-image:var(--mk-check)}
+.three>div{position:relative;border:1px solid transparent;transition:transform .25s,border-color .25s,box-shadow .25s}
+.three>div:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--blue) 25%,transparent);box-shadow:0 10px 24px -16px var(--shadow)}
+.three>div.get:hover{border-color:color-mix(in srgb,var(--or) 35%,transparent)}
+.three h4{display:flex;align-items:center;gap:7px;font-size:15px}
+.three h4 .ic{width:20px;height:20px;padding:3px;border-radius:7px;background:color-mix(in srgb,var(--blue) 14%,transparent);box-sizing:content-box}
+.three .get h4 .ic{background:color-mix(in srgb,var(--or) 18%,transparent)}
+.three h4 .logo{width:24px;height:24px;border-radius:7px}
+.folders code{display:inline-flex;align-items:center;gap:5px}
+.folders code .ic{width:15px;height:15px;color:var(--or)}
+.warn{position:relative;border:0;padding:10px 14px 10px 40px;border-radius:12px;background:color-mix(in srgb,var(--line) 45%,transparent);color:color-mix(in srgb,var(--ink) 78%,var(--soft))}
+.warn::before{content:"";position:absolute;left:13px;top:13px;width:18px;height:18px;background:var(--or);-webkit-mask:var(--mk-info) center/contain no-repeat;mask:var(--mk-info) center/contain no-repeat}
+.mark{display:inline-flex;align-items:center;gap:8px;transition:background .2s,border-color .2s,color .2s,transform .15s}
+.mark::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--mk-circle) center/contain no-repeat;mask:var(--mk-circle) center/contain no-repeat;opacity:.6}
+.mark:hover{border-color:var(--green);color:var(--green)}
+.mark:active{transform:scale(.96)}
+.step.done .mark{background:var(--green);color:#fff;border-color:var(--green)}
+.step.done .mark::before{-webkit-mask-image:var(--mk-check);mask-image:var(--mk-check);opacity:1}
+.app{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;transition:transform .25s,box-shadow .25s,border-color .25s}
+.app:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px var(--shadow);border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}
+.app.rec:hover{border-color:var(--or)}
+.app p{grid-column:1/-1}
+.logo{width:40px;height:40px;flex:none}
+.app .logo{padding:7px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 4px 10px -6px var(--shadow);box-sizing:border-box}
+.app .logo.dark,.app .logo.orc{padding:0;box-shadow:0 4px 10px -6px var(--shadow)}
+.app .logo.dark{padding:7px;background:#0d0d0d;color:#fff}
+.orca h4{display:flex;align-items:center;gap:10px}
+.orca h4 .logo{width:30px;height:30px}
+.orca.handy{margin-top:22px}.orca.handy h4 img.logo{padding:0;object-fit:cover}.orca .links{margin:-4px 0 10px}
+.tab{display:inline-flex;align-items:center;gap:7px;transition:background .2s,color .2s}
+.tab .ic{width:16px;height:16px;vertical-align:0}
+.ready{position:relative;overflow:visible;margin-top:12px;padding-left:clamp(18px,3vw,30px);background:radial-gradient(circle at 92% 0%,rgba(255,145,80,.35),transparent 45%),radial-gradient(circle at 0% 100%,rgba(63,209,151,.28),transparent 45%),var(--deep);box-shadow:0 20px 40px -24px rgba(18,56,201,.6)}
+.ready .ok{position:relative;width:52px;height:52px;font-size:26px;background:linear-gradient(145deg,var(--gr1),var(--gr2));animation:okpulse 2.4s ease-in-out infinite}
+.ready .ok::before,.ready .ok::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #3fd197;animation:ring 2.4s ease-out infinite}
+.ready .ok::after{animation-delay:1.2s}
+.ready.party .ok{animation:pop .7s cubic-bezier(.3,1.6,.5,1),okpulse 2.4s ease-in-out .7s infinite}
+.cf{position:absolute;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:4;background:var(--c);animation:cf var(--t,1s) cubic-bezier(.15,.7,.4,1) forwards}
+td:first-child{color:var(--or)}
+tr{transition:background .2s}
+tr:hover{background:color-mix(in srgb,var(--blue) 5%,transparent)}
+.rv .step:not(.in),.rv .stage:not(.in),.rv .ready:not(.in){opacity:0;transform:translateY(26px)}
+.rv .step.in,.rv .stage.in,.rv .ready.in{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@keyframes flowdown{to{background-position:0 -200%}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(-6deg)}100%{transform:scale(1)}}
+@keyframes glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+@keyframes okpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+@keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media(max-width:600px){.stage{column-gap:16px}.stage .big{margin-left:.08em}.num{width:44px;height:44px;font-size:17px;border-radius:13px}.step+.step::before,.step+.ready::before{left:calc(clamp(18px,3vw,30px) + 13px)}.stage .big .ic{width:28px;height:28px;padding:6px}.app .logo{width:36px;height:36px}.flow::before{width:46px;height:46px;margin:-23px 0 0 -23px;background-size:22px,auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv .step,.rv .stage,.rv .ready{opacity:1!important;transform:none!important}html{scroll-behavior:auto}}
+
+/* крупнее и контрастнее текст */
+:root{--soft:light-dark(#3e475e,#c3cada)}
+body{font-size:19px;line-height:1.65}
+.lead{font-size:19px;line-height:1.65}
+.stage p{font-size:19px}
+.three>div{font-size:18px;line-height:1.6}
+.three h4{font-size:16px}
+.warn{font-size:17px;line-height:1.6}
+.say .who{font-size:15px}
+.meta span{font-size:15px}
+.folders{font-size:17px}
+.app p{font-size:17px}
+.bubble pre{font-size:16.5px;line-height:1.6}
+.mark,.tab{font-size:16px}
+.copy{font-size:15px}
+.nav a{font-size:16px}
+.nav .prog{font-size:15px}
+.rules div{font-size:18px}
+.msgs{font-size:16px}
+table{font-size:17.5px}
+.foot{font-size:16px}
+code{font-size:.95em}
+@media(max-width:600px){body,.lead,.stage p{font-size:18px}.three>div{font-size:17px}.bubble.short pre{font-size:18px}.bubble pre{font-size:16px}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.6A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3.5 8 4.5 9 8 12 8zM12 8s1.5-4.5 4-3.5S15 8 12 8"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9.2A2 2 0 0 0 6.8 21h10.4a2 2 0 0 0 1.8-2.8L14 9V3M7.5 15h9"/></symbol><symbol id="i-medal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l4 6 4-6"/><circle cx="12" cy="15" r="6"/><path d="M12 12.5v5"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.5 2.4 3.5 5.2"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></symbol><symbol id="s-claude" viewBox="0 0 24 24"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol><symbol id="s-openai" viewBox="0 0 24 24"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></symbol><symbol id="s-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol><symbol id="s-win" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.2l7.5-1v7.3H3zM11.5 4l9.5-1.3v8.8h-9.5zM3 12.5h7.5v7.3L3 18.8zM11.5 12.5H21v8.8L11.5 20z"/></symbol><symbol id="s-orca" viewBox="0 0 24 24"><rect width="24" height="24" rx="5.5" fill="#111318"/><g transform="translate(3.4 6.6) scale(.0536) translate(-6.667 -70.667)"><path fill="#fff" d="m 177.81311,248.33334 c 23.82304,-41.29793 40.54045,-66.84626 49.51207,-75.66667 6.81685,-6.70196 10.07373,-8.7374 20.07265,-12.54475 34.57822,-13.16655 61.04674,-26.78733 72.37222,-37.24295 9.62924,-8.88966 9.34286,-9.01142 -23.43671,-9.964 -35.71756,-1.03796 -43.72989,0.42119 -62.17546,11.323 -16.72118,9.88265 -34.20103,30.11225 -42.74704,49.47157 -2.57353,5.82985 -14.81294,44.3056 -27.96399,87.90747 -2.86036,9.48343 -3.02466,11.71633 -0.86213,11.71633 0.44382,0 7.29659,-11.25 15.22839,-25 z m -65.14644,-8.32267 C 120,239.3326 130.5,237.50979 136,235.95998 c 5.5,-1.5498 12.25,-3.13783 15,-3.52895 2.75,-0.39111 5,-0.95485 5,-1.25275 0,-0.29789 2.15135,-7.58487 4.78078,-16.19328 8.49209,-27.80201 12.21334,-40.41629 21.13747,-71.65166 4.81891,-16.86667 11.23502,-39.185 14.25802,-49.596301 5.12803,-17.66103 5.74763,-23.07037 2.64253,-23.07037 -1.84887,0 -4.07048,6.908293 -16.72243,52.000001 -21.78975,77.65896 -20.80806,74.74393 -26.84794,79.72251 -7.5925,6.25838 -25.03916,14.82524 -36.10856,17.73044 -17.0947,4.48656 -33.410599,3.86724 -53.116765,-2.01622 -18.569242,-5.54403 -23.142662,-5.80284 -33.639754,-1.9037 -5.875424,2.18242 -9.864152,5.04363 -16.716684,11.99127 -4.95,5.0187 -9.0000001,10.02884 -9.0000001,11.13364 0,1.75174 5.9276921,2.00299 46.3333351,1.96383 25.483334,-0.0247 52.333338,-0.59969 59.666668,-1.27777 z M 252.69513,104.63708 c 12.18267,-3.48651 15.77304,-7.895503 9.63821,-11.835773 -10.19296,-6.546726 -36.19849,-1.77301 -41.19436,7.561863 -1.2556,2.3461 -0.98698,3.2037 1.68353,5.375 2.69471,2.19098 4.59991,2.47691 12.53928,1.88189 5.14899,-0.3859 12.94899,-1.72824 17.33334,-2.98298 z"/></g></symbol></svg>
+
+
+<header class="band hero"><div class="wrap">
+<div>
+<h1>Собираем своего ИИ-агента по шагам</h1>
+<p>На каждом шаге: что сделать, какую фразу отправить в чат, что после этого произойдёт и что вы получите. Программировать не нужно.</p>
+<div class="rules">
+<div><i>1</i><span><b>Одна папка на всё.</b> Создаёте её один раз, вся работа и все файлы живут в ней.</span></div>
+<div><i>2</i><span><b>Каждый шаг в новом чате</b> этой же папки. Так ИИ работает по файлам, а не по памяти разговора.</span></div>
+<div><i>3</i><span><b>Оранжевую рамку копируйте целиком</b> кнопкой «Скопировать» и вставляйте в чат.</span></div>
+</div>
+</div>
+<div class="chat" aria-label="Пример разговора">
+<div class="bar"><span></span><span></span><span></span><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><b>moy-montazh · новый чат</b></div>
+<div class="msgs">
+<div class="me">Давай выберем участок</div>
+<div class="ai"><small><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>ИИ</small>Привет. За 30-40 минут выберем одно дело, с которого ты начнёшь внедрять AI, и одно запасное. Отвечать можно голосом, длинно и сбивчиво, я разберусь.</div>
+<div class="ai"><small><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>ИИ</small>Начнём с тебя. Чем ты занимаешься и какая у тебя роль?</div>
+<div class="me">Веду канал про новости ИИ, монтирую сам, на ролик уходит 2 часа…</div>
+<div class="typing" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+</div>
+</div></header>
+
+<nav class="nav"><div class="wrap">
+<a href="#etap1"><b>1</b> Подготовка</a>
+<a href="#etap2"><b>2</b> Готовим работу</a>
+<a href="#etap3"><b>3</b> Навык</a>
+<a href="#etap4"><b>4</b> Сотрудник и команда</a>
+<span class="prog" id="prog"></span>
+</div><span class="pbar" aria-hidden="true"><i id="pbar"></i></span></nav>
+
+<section class="band" id="etap1"><div class="wrap">
+<div class="stage"><div class="big">1<svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></div><h2>Подготовка</h2><p>Один раз, примерно 15 минут. В конце в вашей папке стоят восемь помощников.</p></div>
+
+<article class="step you" data-id="s1"><div class="shead"><div class="num">1</div><div><h3>Установите программу</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>5 минут</span><span class="m-you"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>делаете вы</span></div></div></div>
+<p class="lead">Нужна программа на компьютере, хотя бы одна. Сайт в браузере не подойдёт: он не видит файлы на вашем компьютере, а вся работа агента это файлы: правила, примеры, результаты.</p>
+<div class="apps">
+<div class="app"><svg class="logo" aria-hidden="true"><use href="#s-claude"/></svg><b>Claude</b><p>Приложение для компьютера, вкладка Code. <a href="https://claude.ai/download">claude.ai/download</a></p></div>
+<div class="app"><svg class="logo dark" aria-hidden="true"><use href="#s-openai"/></svg><b>Codex</b><p>Приложение для компьютера от OpenAI. <a href="https://openai.com/codex">openai.com/codex</a></p></div>
+<div class="app rec"><svg class="logo orc" aria-hidden="true"><use href="#s-orca"/></svg><b>Orca<span class="tag">рекомендую</span></b><p>Claude и Codex в одном окне. Видно все проекты, справа открывается папка. <a href="https://orca.dev">orca.dev</a> · <a href="https://github.com/stablyai/orca">GitHub</a></p></div>
+</div>
+<div class="orca">
+<h4><svg class="logo" aria-hidden="true"><use href="#s-orca"/></svg>Хотите работать в Orca? ИИ поставит её сам</h4>
+<p>Orca это оболочка: внутри неё работают Claude или Codex. Поэтому сначала поставьте Claude или Codex по ссылке выше, откройте там любой чат и отправьте текст для своего компьютера. ИИ скачает Orca с официальной страницы, установит и откроет. Программа может спросить разрешение, нажмите «Разрешить».</p>
+<div class="tabs" role="tablist"><button class="tab on" data-os="mac" role="tab" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#s-apple"/></svg>Mac</button><button class="tab" data-os="win" role="tab" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#s-win"/></svg>Windows</button></div>
+<div class="say" data-pane="mac"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Для Mac: отправьте в чат Claude или Codex</div><div class="bubble"><button class="copy">Скопировать</button><pre>Отвечай мне по-русски, простыми словами.
+Установи на этот Mac программу Orca с официальной страницы
+https://github.com/stablyai/orca (последний выпуск).
+
+1. Проверь, может Orca уже стоит в /Applications/Orca.app. Стоит: скажи
+   об этом и переходи к пункту 5.
+2. Узнай процессор командой uname -m. arm64 (Apple M1, M2, M3, M4):
+   скачай https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg
+   Иначе (Intel): https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg
+   Качай во временную папку, не на рабочий стол.
+3. Подключи скачанный dmg (hdiutil attach), скопируй Orca.app в /Applications,
+   отключи dmg (hdiutil detach) и удали скачанный файл.
+   Пароль администратора и sudo не используй. Не хватает прав: скажи мне,
+   я перетащу Orca.app в «Программы» сам.
+4. Ничего другого на компьютере не меняй.
+5. Открой Orca командой open -a Orca.
+6. Скажи мне по шагам, как включить русский язык: в Orca открыть
+   Settings, раздел Appearance, пункт Language, выбрать «Русский».
+   Если интерфейс не переключился сразу, закрыть Orca и открыть снова.
+7. Скажи, как открыть в Orca мою рабочую папку и запустить в ней
+   Claude или Codex.</pre></div></div>
+<div class="say" data-pane="win" hidden><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Для Windows: отправьте в чат Claude или Codex</div><div class="bubble"><button class="copy">Скопировать</button><pre>Отвечай мне по-русски, простыми словами.
+Установи на этот компьютер с Windows программу Orca с официальной страницы
+https://github.com/stablyai/orca (последний выпуск).
+
+1. Проверь, может Orca уже установлена (есть в меню «Пуск» или в
+   %LOCALAPPDATA%\Programs). Стоит: скажи об этом и переходи к пункту 5.
+2. Узнай процессор в PowerShell: $env:PROCESSOR_ARCHITECTURE.
+   ARM64: скачай https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup-arm64.exe
+   Иначе: https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe
+   Качай во временную папку $env:TEMP.
+3. Запусти скачанный установщик. Если Windows покажет синее окно
+   «Windows защитила ваш компьютер», скажи мне нажать «Подробнее»,
+   затем «Выполнить в любом случае». Дождись конца установки и удали
+   скачанный файл.
+4. Права администратора не используй, ничего другого не меняй.
+5. Запусти Orca.
+6. Скажи мне по шагам, как включить русский язык: в Orca открыть
+   Settings, раздел Appearance, пункт Language, выбрать «Русский».
+   Если интерфейс не переключился сразу, закрыть Orca и открыть снова.
+7. Скажи, как открыть в Orca мою рабочую папку и запустить в ней
+   Claude или Codex.</pre></div></div>
+<p class="warn"><b>Не получилось?</b> Скачайте установщик сами на странице <a href="https://github.com/stablyai/orca/releases/latest">последнего выпуска Orca</a>: для Mac файл <code>orca-macos-arm64.dmg</code> (Apple M1-M4) или <code>orca-macos-x64.dmg</code> (Intel), для Windows <code>orca-windows-setup.exe</code>.</p>
+</div>
+<div class="orca handy">
+<h4><img class="logo" src="data:image/png;base64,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" alt="" aria-hidden="true">Диктуйте голосом: Handy</h4>
+<p>Говорить быстрее, чем печатать, особенно на шагах 5 и 7, где ИИ просит рассказать длинно. Handy бесплатный и работает без интернета: нажали клавиши, говорите, нажали ещё раз, и текст появляется там, где стоит курсор, в чате Claude, Codex или Orca. Модель распознавания у всех одна, Parakeet Ultra: она хорошо понимает русский. Отправьте текст для своего компьютера в чат Claude или Codex, ИИ скачает и установит Handy, а настройки подскажет.</p>
+<p class="links"><a href="https://handy.computer">handy.computer</a> · <a href="https://github.com/cjpais/Handy">GitHub</a></p>
+<div class="tabs" role="tablist"><button class="tab on" data-os="mac" role="tab" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#s-apple"/></svg>Mac</button><button class="tab" data-os="win" role="tab" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#s-win"/></svg>Windows</button></div>
+<div class="say" data-pane="mac"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Для Mac: отправьте в чат Claude или Codex</div><div class="bubble"><button class="copy">Скопировать</button><pre>Отвечай мне по-русски, простыми словами.
+Установи на этот Mac программу Handy (диктовка голосом) с официальной
+страницы https://github.com/cjpais/Handy/releases/latest
+
+1. Проверь, может Handy уже стоит в /Applications/Handy.app. Стоит: скажи
+   об этом и переходи к пункту 5.
+2. Узнай процессор командой uname -m. На странице последнего выпуска найди
+   установщик: arm64 (Apple M1-M4) файл Handy_ВЕРСИЯ_aarch64.dmg,
+   иначе (Intel) Handy_ВЕРСИЯ_x64.dmg. Качай во временную папку,
+   не на рабочий стол.
+3. Подключи скачанный dmg (hdiutil attach), скопируй Handy.app в
+   /Applications, отключи dmg (hdiutil detach) и удали скачанный файл.
+   Пароль администратора и sudo не используй. Не хватает прав: скажи мне,
+   я перетащу Handy.app в «Программы» сам.
+4. Ничего другого на компьютере не меняй.
+5. Открой Handy командой open -a Handy.
+6. Скажи мне по шагам, что сделать самому:
+   - разрешить Handy микрофон и «Универсальный доступ»: Системные
+     настройки → Конфиденциальность и безопасность → Универсальный
+     доступ → включить Handy. Без этого текст не вставится;
+   - в Handy открыть модели (Models), скачать Parakeet Ultra
+     (около 700 МБ) и выбрать её. Другие модели не брать,
+     GigaAM и Whisper тоже: они распознают хуже;
+   - язык интерфейса: русский; язык распознавания: Auto;
+   - горячая клавиша: Option + Пробел, режим «нажал, говоришь, нажал
+     ещё раз» (Push to talk выключен);
+   - постобработку ИИ (Post-processing) не включать;
+   - по желанию: запускать Handy вместе с компьютером.
+7. Проверка: открыть Заметки, нажать Option + Пробел, сказать пару фраз,
+   нажать ещё раз. Через секунду-две текст появится.</pre></div></div>
+<div class="say" data-pane="win" hidden><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Для Windows: отправьте в чат Claude или Codex</div><div class="bubble"><button class="copy">Скопировать</button><pre>Отвечай мне по-русски, простыми словами.
+Установи на этот компьютер с Windows программу Handy (диктовка голосом)
+с официальной страницы https://github.com/cjpais/Handy/releases/latest
+
+1. Проверь, может Handy уже установлена (есть в меню «Пуск» или в
+   %LOCALAPPDATA%). Стоит: скажи об этом и переходи к пункту 5.
+2. Узнай процессор в PowerShell: $env:PROCESSOR_ARCHITECTURE.
+   На странице последнего выпуска найди установщик: ARM64 (Snapdragon)
+   файл Handy_ВЕРСИЯ_arm64-setup.exe, иначе Handy_ВЕРСИЯ_x64-setup.exe.
+   Качай во временную папку $env:TEMP.
+3. Запусти скачанный установщик. Если Windows покажет синее окно
+   «Windows защитила ваш компьютер», скажи мне нажать «Подробнее»,
+   затем «Выполнить в любом случае», дальше «Далее» до конца.
+   Дождись конца установки и удали скачанный файл.
+4. Права администратора не используй, ничего другого не меняй.
+5. Запусти Handy.
+6. Скажи мне по шагам, что сделать самому:
+   - разрешить Handy микрофон. Не слышит: Параметры Windows →
+     Конфиденциальность и защита → Микрофон → включить «Разрешить
+     классическим приложениям доступ к микрофону»;
+   - в Handy открыть модели (Models), скачать Parakeet Ultra
+     (около 700 МБ) и выбрать её. Другие модели не брать,
+     GigaAM и Whisper тоже: они распознают хуже;
+   - язык интерфейса: русский; язык распознавания: Auto;
+   - горячая клавиша: Ctrl + Пробел (стоит сама), режим «нажал,
+     говоришь, нажал ещё раз» (Push to talk выключен). Отмена: Esc;
+   - постобработку ИИ (Post-processing) не включать;
+   - по желанию: запускать Handy при старте Windows.
+7. Проверка: открыть Блокнот, нажать Ctrl + Пробел, сказать пару фраз,
+   нажать ещё раз. Через секунду-две текст появится.</pre></div></div>
+<p class="warn"><b>Не получилось?</b> Скачайте установщик сами на странице <a href="https://github.com/cjpais/Handy/releases/latest">последнего выпуска Handy</a>, раздел Assets: для Mac <code>…_aarch64.dmg</code> (Apple M1-M4) или <code>…_x64.dmg</code> (Intel), для Windows <code>…_x64-setup.exe</code>. Текст не вставляется в программу: в настройках вставки (Paste) попробуйте другой способ. В программы, запущенные от имени администратора, Handy не печатает.</p>
+</div>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step you" data-id="s2"><div class="shead"><div class="num">2</div><div><h3>Создайте папку под своё дело</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>1 минута</span><span class="m-you"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>делаете вы</span></div></div></div>
+<p class="lead">Обычная папка на компьютере, например на рабочем столе. Назовите её по делу, которое хотите отдать ИИ. Название латиницей, без пробелов: <code>moy-montazh</code>, <code>scheta</code>, <code>zayavki-klientov</code>, <code>otzyvy-kafe</code>. Ещё не знаете, какое дело? Назовите <code>moya-komanda</code>, выберем на шаге 5.</p>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем латиницей</h4><p>ИИ и скрипты не путаются в путях к файлам.</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем одна папка</h4><p>В ней будут жить навыки, примеры, результаты и журнал. ИИ находит всё сам.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Пустую папку. Больше ничего в ней создавать руками не нужно.</p></div>
+</div>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step you" data-id="s3"><div class="shead"><div class="num">3</div><div><h3>Откройте папку в программе</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>1 минута</span><span class="m-you"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>делаете вы</span></div></div></div>
+<div class="three">
+<div><h4><svg class="logo" aria-hidden="true"><use href="#s-claude"/></svg>Claude</h4><p>Вкладка Code, затем New, выберите свою папку, режим Local.</p></div>
+<div><h4><svg class="logo" aria-hidden="true"><use href="#s-openai"/></svg>Codex</h4><p>Откройте папку как проект.</p></div>
+<div><h4><svg class="logo" aria-hidden="true"><use href="#s-orca"/></svg>Orca</h4><p>Добавьте папку как проект и откройте в ней Claude или Codex.</p></div>
+</div>
+<p class="warn"><b>Проверка:</b> напишите в чат «Назови путь этой папки». ИИ должен назвать вашу папку. Чужой путь: откройте нужную папку.</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s4"><div class="shead"><div class="num">4</div><div><h3>Поставьте помощников одним текстом</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>3-5 минут</span><span class="m-ai"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>ИИ делает сам</span></div></div></div>
+<p class="lead">Помощники это готовые навыки, которые помогают собрать ваших агентов: выбрать дело, разложить папку, разобрать процесс, сохранить навык, нанять сотрудника, найти ошибки, наладить команду и показать дела на экране. Это не навыки для вашей работы, те вы соберёте сами.</p>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в чат</div><div class="bubble"><button class="copy">Скопировать</button><pre>Отвечай мне по-русски, простыми словами.
+Установи в эту папку восемь навыков-помощников из комплекта интенсива:
+vybrat-uchastok, rabochee-mesto, razbor-processa, sozdat-navyk,
+nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
+
+Комплект: https://github.com/evgeniy2311/Terra-Intensiv (ветка main).
+Если я написал ниже путь к уже скачанной папке комплекта, бери файлы оттуда.
+
+1. Назови полный путь этой папки. Работай только в ней. Глобальные настройки
+   и папки навыков приложения (.claude/skills, .agents/skills, ~/.claude, ~/.codex)
+   не трогай.
+2. Скачай комплект во временную папку вне этой папки: git clone --depth 1
+   или архив zip ветки main.
+3. Каждую из восьми папок navyki/ИМЯ из комплекта скопируй целиком, со всеми
+   вложенными файлами, в navyki/ИМЯ этой папки. Уже есть: замени содержимое.
+   Другие папки в navyki (мои навыки) не трогай.
+4. AGENTS.md. Нет файла: скопируй shablony/AGENTS.md из комплекта.
+   Файл есть: не заменяй его. Сверь со shablony/AGENTS.md и допиши только
+   недостающие строки и разделы. Строки, которых нет в шаблоне, оставь как есть.
+5. CLAUDE.md. Нет файла: создай его с одной строкой @AGENTS.md.
+   Файл есть, а строки @AGENTS.md в нём нет: допиши её в конец.
+6. Мои файлы, журнал, kontekst, vhod, vyhod не трогай.
+7. Если скачивал комплект сам, удали временную папку.
+   Папку, путь к которой дал я, не трогай.
+8. Покажи коротко: какие навыки поставлены и сколько в каждом файлов,
+   какие файлы созданы или дописаны. Сами навыки не запускай.</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>ИИ скачает комплект с GitHub, положит восемь помощников в папку <code>navyki</code> и создаст файл <code>AGENTS.md</code>: в нём записано, какая фраза какого помощника запускает. Программа может спросить разрешение, нажмите «Разрешить».</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-checkc"/></svg>Как проверить</h4><p>Новый чат, напишите «Какие навыки лежат в папке?». ИИ должен назвать все восемь.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Папку <code>navyki</code> с восемью помощниками и файлы <code>AGENTS.md</code>, <code>CLAUDE.md</code>.</p></div>
+</div>
+<p class="warn"><b>Не получилось?</b> Назвал не все: отправьте текст ещё раз, он поставит недостающее без дублей. Не скачивается: на странице комплекта нажмите Code, затем Download ZIP, распакуйте и допишите в конец текста строку «Комплект уже скачан: путь к папке».</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+</div></section>
+
+<section class="band tint flow" id="etap2"><div class="wrap">
+<div class="stage"><div class="big">2<svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></div><h2>Готовим работу</h2><p>Три разговора с ИИ, каждый в новом чате. В конце есть выбранное дело, разложенная папка и карта шагов.</p></div>
+
+<article class="step" data-id="s5"><div class="shead"><div class="num">5</div><div><h3>Выбираем, какое дело отдать ИИ первым</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>30-40 минут</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6"/><circle cx="14.7" cy="3.5" r="2.6"/><circle cx="20.3" cy="3.5" r="2.6"/><circle cx="25.9" cy="3.5" r="2.6"/><circle cx="31.5" cy="3.5" r="2.6"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 1 из 8 · выбрать участок</span></div></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в новый чат</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Давай выберем участок</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><ul><li>ИИ спросит, чем вы занимаетесь и что для вас польза: больше продаж, меньше ошибок, освободить время.</li><li>Попросит назвать все дела, которые повторяются, даже мелкие.</li><li>Поможет вычеркнуть лишнее, сузить слишком большое и спросит, как понять, что сделано хорошо.</li></ul></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Начать с дела, где есть исходные данные и понятно, как проверить результат. Участок это дело целиком: не «писать текст», а «от новости до готового текста».</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Файл <code>itog-vybora-uchastka.md</code>: основное дело и запасное, сколько часов и денег оно забирает. Выбираете вы.</p></div>
+</div>
+<p class="warn"><b>Совет:</b> отвечайте голосом, длинно и сбивчиво, ИИ разберётся. Разговор прервался: новый чат, та же фраза, ИИ продолжит с того же места.</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s6"><div class="shead"><div class="num">6</div><div><h3>Разворачиваем рабочее место</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>15-20 минут</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6"/><circle cx="20.3" cy="3.5" r="2.6"/><circle cx="25.9" cy="3.5" r="2.6"/><circle cx="31.5" cy="3.5" r="2.6"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 2 из 8 · рабочее место</span></div></div></div>
+<p class="lead">Заранее соберите, что есть по делу: правила, прайс, справочники, примеры того, что приходит в работу, хорошие и плохие примеры результата. Имена и телефоны клиентов уберите или подмените.</p>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в новый чат</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Разверни моё рабочее место</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>ИИ прочитает итог выбора участка, создаст в папке отделения и попросит материалы. Файлы просто перетащите в чат, он разложит их сам. Примеров нет совсем: скажите «Смоделируй примеры».</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Чтобы каждый новый чат сам находил правила, примеры и задачи и не спрашивал вас заново. Данные из 1С, CRM, Telegram для начала выгрузите файлом.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><div class="folders"><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>kontekst</code><span>правила: тон, что нельзя</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>obrazcy</code><span>хорошие и плохие образцы</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>vhod</code><span>что приходит в работу</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>vyhod</code><span>готовые результаты</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>navyki</code><span>навыки</span><code><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>zhurnal.md</code><span>журнал работы</span></div></div>
+</div>
+<p class="warn"><b>Личные данные:</b> скажите «Замаскируй персональные данные». Папки для сотрудников появятся позже, на шаге 12.</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s7"><div class="shead"><div class="num">7</div><div><h3>Раскладываем процесс на шаги</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>20-30 минут</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6"/><circle cx="25.9" cy="3.5" r="2.6"/><circle cx="31.5" cy="3.5" r="2.6"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 3 из 8 · разобрать процесс</span></div></div></div>
+<p class="lead"><b>Сначала диктофон.</b> 10-20 минут расскажите, как устроена работа: что приходит, что вы с этим делаете, откуда что берёте, какой результат нужен. Можно сбивчиво. Потом одним сообщением:</p>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в новый чат, после двоеточия ваша надиктовка</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Разбери мой процесс.
+Мой процесс: </pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>ИИ разложит дело на шаги «беру → делаю → получаю» и пометит, кто делает каждый: ИИ по навыку, скрипт или вы. Покажет и спросит: что пропустил, что лишнее? Спорьте, если неверно.</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Карта процесса это главный файл папки. По ней видно, какие навыки делать и в каком порядке. Её читают все остальные помощники.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Карту <code>kontekst/00-process.md</code>: шаги, кто их делает, и с какого шага делать первый навык. Шагов столько, сколько на самом деле: шесть или двадцать.</p></div>
+</div>
+<p class="warn"><b>Деньги, обещания клиенту, юридические вопросы</b> всегда решает человек. Процесс потом поменялся: «Обнови карту процесса».</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<div class="ready"><div class="ok">✓</div><div><h3>Всё готово к сборке агентов</h3><p>Помощники стоят, папка разложена, карта шагов есть. Дальше вы собираете навыки для своих шагов.</p></div></div>
+</div></section>
+
+<section class="band flow" id="etap3"><div class="wrap">
+<div class="stage"><div class="big">3<svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg></div><h2>Собираем первый навык</h2><p>Навык это инструкция для ИИ на один шаг. Сначала делаете работу вместе, потом сохраняете и проверяете.</p></div>
+
+<article class="step you" data-id="s8"><div class="shead"><div class="num">8</div><div><h3>Соберите 9 примеров на один навык</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>перед шагом 4 из 8</span></div></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Сколько и зачем</h4><ul><li>1 чтобы собрать навык;</li><li>3 на калибровки;</li><li>5 на проверку, с трудными случаями: где данных не хватает или задача слабая.</li></ul></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Куда положить</h4><p>В папку <code>vhod/zapas</code>, пронумеруйте: <code>primer-01</code>, <code>primer-02</code>… Нет своих: новый чат, «Смоделируй ещё примеры для vhod/zapas».</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Главное правило</h4><p>Каждый пример идёт в работу один раз. Проверять на том же примере, на котором учили, бесполезно.</p></div>
+</div>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s9"><div class="shead"><div class="num">9</div><div><h3>Сделайте работу вместе и сохраните навык</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>30-60 минут</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6"/><circle cx="31.5" cy="3.5" r="2.6"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 4 из 8</span></div></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>1. Вы отправляете в новый чат, в скобках своё</div><div class="bubble"><button class="copy">Скопировать</button><pre>Возьми первый пример из vhod/zapas (primer-01) и сделай по нему [что нужно получить, своими словами].
+Если в vhod/zapas пусто, скажи прямо.
+Прочитай всё, что относится к этой задаче, в kontekst. Если нужных данных нет,
+скажи, чего не хватает, и не выдумывай.
+Готовый результат сохрани файлом в vyhod.</pre></div></div>
+<p class="lead">2. Правьте 3-4 круга, как нового сотрудника: «Нужен хук в начале», «Концовка обрывается», «Так не говорят, проще». Говорите словами, что не так и почему.</p>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>3. Результат устроил. В том же чате, не в новом</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Сделай из этого навык</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>ИИ спросит два вопроса: за что вы вернули бы работу и как выглядит халтура. Ответы станут правилами навыка. Потом он сохранит навык и впишет его в карту процесса.</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Почему в том же чате</h4><p>Здесь вся история ваших правок. Из них и получаются правила.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Навык <code>navyki/имя/SKILL.md</code> и его имя. Запишите имя, оно нужно дальше.</p></div>
+</div>
+<p class="warn"><b>Частая ошибка:</b> молча поправить результат самому. Навык об этом не узнает, и завтра ошибка повторится.</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s10"><div class="shead"><div class="num">10</div><div><h3>Три калибровки: чиним навык</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>3 новых чата</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6"/><circle cx="31.5" cy="3.5" r="2.6"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 4 из 8</span></div></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в новый чат. Пример ИИ возьмёт сам, можно приложить свой</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Калибровка 1. Запусти навык</pre></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Если не понравилось, в том же чате</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Обнови навык. Что не так: </pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>Навык работает сам, без ваших подсказок, и спрашивает «Всё ок или что не так?». На «Обнови навык» ИИ покажет новое правило и впишет его после вашего «да».</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем новый чат</h4><p>В новом чате ИИ знает только то, что записано в навыке. Сразу видно, что в навык попало, а что осталось в старом разговоре.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Навык с новыми правилами. Потом «Калибровка 2» и «Калибровка 3», каждая в новом чате. Каждый раз берётся новый пример.</p></div>
+</div>
+<p class="warn"><b>Чиним навык, а не результат.</b> Поправленный руками результат ничему не учит.</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s11"><div class="shead"><div class="num">11</div><div><h3>Пять прогонов без подсказок</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>5 новых чатов, можно сразу</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6" class="f"/><circle cx="31.5" cy="3.5" r="2.6"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 5 из 8</span></div></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в каждый из пяти новых чатов, меняя номер 1…5. Название шага своё, из карты процесса</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Финальный прогон 1. Запусти навык шага «Написать текст». Навык не меняй</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>Навык делает работу и предлагает исход одним словом: принял, остановился или ошибся. Вы соглашаетесь или поправляете. Подсказывать и чинить по ходу нельзя.</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Это экзамен. Честная остановка («данных не хватает, решайте вы») тоже хороший результат: хуже, если бы навык выдумал.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>В <code>zhurnal.md</code> строку «Итог проверки». 3 из 5 хороших и больше: навык годен. Меньше: «Обнови навык…» и новая серия.</p></div>
+</div>
+<p class="warn"><b>Нужен навык для следующего шага?</b> Повторите шаги 8-11. Его вход это результат прошлого навыка из <code>vyhod</code>.</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+</div></section>
+
+<section class="band tint flow" id="etap4"><div class="wrap">
+<div class="stage"><div class="big">4<svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></div><h2>Сотрудник и команда</h2><p>Сотрудник держит целый кусок процесса и сам запускает навыки по порядку. Несколько сотрудников это команда.</p></div>
+
+<article class="step" data-id="s12"><div class="shead"><div class="num">12</div><div><h3>Готовим папку к сотруднику</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>10 минут</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6" class="f"/><circle cx="31.5" cy="3.5" r="2.6" class="f"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 6 из 8</span></div></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в новый чат</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Подготовь рабочее место к работе сотрудника</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>ИИ проверит, что всё на месте, и доделает папку под сотрудника.</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Сотруднику нужно место, где у каждой задачи своя папка, и правила, кто кому что передаёт.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><div class="folders"><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>dela</code><span>у каждой задачи своя папка</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>arhiv</code><span>копии старых версий</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>agenty</code><span>паспорта сотрудников</span></div></div>
+</div>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s13"><div class="shead"><div class="num">13</div><div><h3>Нанимаем сотрудника</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>2 захода, каждый в новом чате</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6" class="f"/><circle cx="31.5" cy="3.5" r="2.6" class="f"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 6 из 8</span></div></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в новый чат, и потом ещё раз в другом новом чате</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Найми сотрудника на мой процесс</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Первый заход</h4><p>ИИ читает карту процесса и ваши навыки и предлагает, какие шаги отдать сотруднику. Решаете вы. Черновик паспорта сохраняется в <code>agenty</code>. Навыка для какого-то шага нет: сделайте его по шагам 8-11 и вернитесь.</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg>Второй заход</h4><p>ИИ находит черновик и задаёт четыре вопроса: когда остановиться, чего не делать никогда, когда работа готова, что считать одной задачей. Отвечайте так, чтобы это можно было проверить по файлу.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Паспорт сотрудника, как должностную инструкцию: что берёт, что отдаёт, когда зовёт вас. И имя должности, которое придумаете вы: «Редакция», «Счетовод».</p></div>
+</div>
+<p class="warn"><b>Почему два чата:</b> первый заход это выбор шагов, всё хранится в файле черновика. Между заходами можно доделать недостающий навык.</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s14"><div class="shead"><div class="num">14</div><div><h3>Проверяем сотрудника на целых задачах</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>2 новых чата</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6" class="f"/><circle cx="31.5" cy="3.5" r="2.6" class="f"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 6 из 8</span></div></div></div>
+<p class="lead">Положите настоящие задачи в <code>vhod</code>. Одна задача сотрудника проходит через все его шаги по порядку. Имя должности своё.</p>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Пробный прогон: новый чат, сотрудник берёт 2 задачи подряд</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Редакция, пробный прогон</pre></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Потом зачётный: ещё один новый чат, 5 задач подряд</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Редакция, зачётный прогон</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg>Пробный прогон</h4><p>Сотрудник работает, спрашивает вас, где споткнулся, и сам предлагает себе правки. Правки только через «Обнови навык ИМЯ».</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-medal"/></svg>Зачётный прогон</h4><p>Молчит и работает сам, вы не вмешиваетесь. 3 хороших из 5: сотрудник годен.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Два правила сотрудника</h4><p>Один возврат на переделку, потом зовёт вас. Шаг закрыт файлом, а не словом «готово».</p></div>
+</div>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s15"><div class="shead"><div class="num">15</div><div><h3>Механик ищет, что чинить</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>10 минут</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6" class="f"/><circle cx="31.5" cy="3.5" r="2.6" class="f"/><circle cx="37.1" cy="3.5" r="2.6" class="f"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 7 из 8</span></div></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в чистый новый чат, где сотрудник не работал</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Разбери журнал и скажи, что чинить</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>Механик читает журнал и результаты и ищет то, что повторяется: зацикливания, одну и ту же ошибку. Предлагает одну точную строку в конкретный навык и спрашивает «Вписываю?».</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Один раз это случай. Повторилось это система, её и чиним. Без вашего «да» механик ничего не меняет.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Одну правку в навыке. После неё сделайте один пробный прогон. «Чинить нечего» тоже хороший ответ.</p></div>
+</div>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s17"><div class="shead"><div class="num">16</div><div><h3>Налаживаем команду</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>20-40 минут</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6" class="f"/><circle cx="31.5" cy="3.5" r="2.6" class="f"/><circle cx="37.1" cy="3.5" r="2.6" class="f"/><circle cx="42.7" cy="3.5" r="2.6" class="f"/></svg>шаг 8 из 8</span></div></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в новый чат</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Налади команду</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>В первый раз ИИ проверит, что сотрудник нанят, и допишет правила работы командой в <code>AGENTS.md</code>, сохранив копию. Потом спросит режим: спрашивать по каждому пункту или чинить самому, что может. Проверит, кто что берёт и отдаёт, нет ли разрывов, и согласует передачи через папку дела. Перед правками сделает копию в <code>arhiv</code>.</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Как работает команда</h4><p>Автозапуска пока нет. Каждая роль в своём чате. Закончив, роль пишет готовую фразу для следующей, вы вставляете её в новый чат. Файлы переносить не нужно.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Схему процесса <code>SHEMA-PROCESSA.html</code> и карту команды <code>KARTA-KOMANDY.md</code> с фразами запуска ролей.</p></div>
+</div>
+<p class="warn"><b>Дальше</b> помощник сам скажет следующий шаг: открыть дашборд, потом провести 2 пробных дела по маршруту из <code>KARTA-KOMANDY.md</code>. Поправить роль по вашим замечаниям: «Обнови инструкции по нашей обратной связи».</p>
+<button class="mark">Отметить: сделано</button>
+</article>
+
+<article class="step" data-id="s18"><div class="shead"><div class="num">17</div><div><h3>Экран состояния дел</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>5 минут</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6" class="f"/><circle cx="31.5" cy="3.5" r="2.6" class="f"/><circle cx="37.1" cy="3.5" r="2.6" class="f"/><circle cx="42.7" cy="3.5" r="2.6" class="f"/></svg>шаг 8 из 8</span></div></div></div>
+<div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в отдельный новый чат</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Открой дашборд</pre></div></div>
+<div class="three">
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>ИИ прочитает журнал и папки дел и нарисует экран: каждое дело строкой, по шагам видно, где оно сейчас. Отдельно: сколько дел дошло до конца и сколько без ваших рук. Нужен Python 3 на компьютере, нет его: ИИ предложит снимок.</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Одним взглядом видно, что готово, где застряло и кому нужны вы. Много дел встало на одном шаге: чините этот шаг или его навык.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Экран <code>dashboard/index.html</code>. Сам не обновляется, свежий: «Обнови дашборд».</p></div>
+</div>
+<button class="mark">Отметить: сделано</button>
+</article>
+</div></section>
+
+<section class="band flow"><div class="wrap">
+<div class="stage"><div class="big">+<svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg></div><h2>Когда команда уже работает</h2><p>Новый шаг в процессе добавляется теми же фразами.</p></div>
+<div class="scroll"><table>
+<tr><td>«Обнови карту процесса»</td><td>Вписать новый шаг в карту.</td></tr>
+<tr><td>Работа в чате и «Сделай из этого навык»</td><td>Навык для нового шага, потом калибровки и пять прогонов.</td></tr>
+<tr><td>«Найми сотрудника на мой процесс»</td><td>Навык встанет в существующую роль или в новую. ИИ покажет, что было и что стало.</td></tr>
+<tr><td>«Налади команду»</td><td>Повторный запуск смотрит только то, что поменялось.</td></tr>
+<tr><td>«Открой дашборд»</td><td>На экране появится новый шаг.</td></tr>
+</table></div>
+</div></section>
+
+<footer class="band foot"><div class="wrap">Помощник отвечает «навык ещё не установлен»: отправьте текст из шага 4 ещё раз. Комплект: <a href="https://github.com/evgeniy2311/Terra-Intensiv">github.com/evgeniy2311/Terra-Intensiv</a>. Отметки «сделано» хранятся только в вашем браузере.</div></footer>
+
+<script>
+{
+const KEY='terra-shagi';
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){done={}}
+const steps=[...document.querySelectorAll('.step')];
+const prog=document.getElementById('prog');
+const pbar=document.getElementById('pbar');
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const navLinks=[...document.querySelectorAll('.nav a[href^="#"]')];
+function paint(){
+  let n=0;
+  steps.forEach(s=>{const on=!!done[s.dataset.id];s.classList.toggle('done',on);if(on)n++;const b=s.querySelector('.mark');if(b)b.textContent=on?'Сделано ✓':'Отметить: сделано'});
+  prog.textContent='Сделано '+n+' из '+steps.length;
+  if(pbar)pbar.style.width=(steps.length?n/steps.length*100:0)+'%';
+  navLinks.forEach(a=>{const sec=document.querySelector(a.getAttribute('href'));if(!sec)return;const ss=[...sec.querySelectorAll('.step')];const k=ss.filter(s=>done[s.dataset.id]).length;a.style.setProperty('--p',ss.length?Math.round(k/ss.length*100):0);a.classList.toggle('full',ss.length>0&&k===ss.length)});
+}
+function burst(host,x,y,count,spread){
+  if(RM||!host)return;
+  const cols=['#f26a1b','#1d4ed8','#0f9b63','#ffb020','#6b93ff','#ff6fa8'];
+  for(let i=0;i<count;i++){const p=document.createElement('i');p.className='cf';p.setAttribute('aria-hidden','true');const a=Math.random()*Math.PI*2;const r=spread*(.45+Math.random()*.7);
+    p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--c',cols[i%cols.length]);p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',(Math.sin(a)*r*.7+spread*.45)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');p.style.setProperty('--t',(.8+Math.random()*.6)+'s');
+    host.appendChild(p);setTimeout(()=>p.remove(),1600)}
+}
+steps.forEach(s=>{const b=s.querySelector('.mark');if(b)b.addEventListener('click',()=>{done[s.dataset.id]=!done[s.dataset.id];try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}paint();if(done[s.dataset.id]){s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');setTimeout(()=>s.classList.remove('pop'),1100);burst(s,b.offsetLeft+b.offsetWidth/2,b.offsetTop+b.offsetHeight/2,16,90)}})});
+document.querySelectorAll('.copy').forEach(b=>{
+  b.addEventListener('click',async()=>{
+    const pre=b.parentElement.querySelector('pre');
+    try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Скопировано ✓';b.classList.add('ok')}
+    catch(e){const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Выделено: Ctrl+C'}
+    setTimeout(()=>{b.textContent='Скопировать';b.classList.remove('ok')},2500)
+  })
+});
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>{const on=x.dataset.os===t.dataset.os;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+    document.querySelectorAll('[data-pane]').forEach(p=>{p.hidden=p.dataset.pane!==t.dataset.os});
+  })
+});
+if(/Win/i.test(navigator.platform||navigator.userAgent)){const w=document.querySelector('.tab[data-os=win]');if(w)w.click()}
+paint();
+if(!RM&&'IntersectionObserver' in window){
+  document.body.classList.add('rv');
+  const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target)}}),{rootMargin:'0px 0px -5% 0px'});
+  document.querySelectorAll('.step,.stage,.ready').forEach(el=>rio.observe(el));
+  const ready=document.querySelector('.ready');
+  if(ready){const pio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){pio.disconnect();setTimeout(()=>{ready.classList.add('party');const ok=ready.querySelector('.ok');burst(ready,ok?ok.offsetLeft+ok.offsetWidth/2:40,ok?ok.offsetTop+ok.offsetHeight/2:40,34,170)},350)}}),{threshold:[.6]});pio.observe(ready)}
+}
+}
+</script>
