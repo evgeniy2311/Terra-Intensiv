@@ -246,6 +246,14 @@ table{font-size:17.5px}
 .foot{font-size:16px}
 code{font-size:.95em}
 @media(max-width:600px){body,.lead,.stage p{font-size:18px}.three>div{font-size:17px}.bubble.short pre{font-size:18px}.bubble pre{font-size:16px}}
+.howto{margin:10px 0 0;padding-left:22px;display:grid;gap:6px}
+.howto li{line-height:1.55}
+.box{margin-top:16px;border:1.5px solid var(--line);border-radius:16px;padding:14px 18px}
+.box h4{margin:0 0 6px}
+.cheat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin-top:10px}
+.cheat div{line-height:1.55}
+@media(max-width:860px){.cheat{grid-template-columns:minmax(0,1fr)}}
+kbd{font:inherit;font-size:.9em;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 5px;white-space:nowrap}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.6A8.5 8.5 0 1 1 21 11.5z"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3.5 8 4.5 9 8 12 8zM12 8s1.5-4.5 4-3.5S15 8 12 8"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9.2A2 2 0 0 0 6.8 21h10.4a2 2 0 0 0 1.8-2.8L14 9V3M7.5 15h9"/></symbol><symbol id="i-medal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l4 6 4-6"/><circle cx="12" cy="15" r="6"/><path d="M12 12.5v5"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.5 2.4 3.5 5.2"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol><symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></symbol><symbol id="s-claude" viewBox="0 0 24 24"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol><symbol id="s-openai" viewBox="0 0 24 24"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></symbol><symbol id="s-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol><symbol id="s-win" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.2l7.5-1v7.3H3zM11.5 4l9.5-1.3v8.8h-9.5zM3 12.5h7.5v7.3L3 18.8zM11.5 12.5H21v8.8L11.5 20z"/></symbol><symbol id="s-orca" viewBox="0 0 24 24"><rect width="24" height="24" rx="5.5" fill="#111318"/><g transform="translate(3.4 6.6) scale(.0536) translate(-6.667 -70.667)"><path fill="#fff" d="m 177.81311,248.33334 c 23.82304,-41.29793 40.54045,-66.84626 49.51207,-75.66667 6.81685,-6.70196 10.07373,-8.7374 20.07265,-12.54475 34.57822,-13.16655 61.04674,-26.78733 72.37222,-37.24295 9.62924,-8.88966 9.34286,-9.01142 -23.43671,-9.964 -35.71756,-1.03796 -43.72989,0.42119 -62.17546,11.323 -16.72118,9.88265 -34.20103,30.11225 -42.74704,49.47157 -2.57353,5.82985 -14.81294,44.3056 -27.96399,87.90747 -2.86036,9.48343 -3.02466,11.71633 -0.86213,11.71633 0.44382,0 7.29659,-11.25 15.22839,-25 z m -65.14644,-8.32267 C 120,239.3326 130.5,237.50979 136,235.95998 c 5.5,-1.5498 12.25,-3.13783 15,-3.52895 2.75,-0.39111 5,-0.95485 5,-1.25275 0,-0.29789 2.15135,-7.58487 4.78078,-16.19328 8.49209,-27.80201 12.21334,-40.41629 21.13747,-71.65166 4.81891,-16.86667 11.23502,-39.185 14.25802,-49.596301 5.12803,-17.66103 5.74763,-23.07037 2.64253,-23.07037 -1.84887,0 -4.07048,6.908293 -16.72243,52.000001 -21.78975,77.65896 -20.80806,74.74393 -26.84794,79.72251 -7.5925,6.25838 -25.03916,14.82524 -36.10856,17.73044 -17.0947,4.48656 -33.410599,3.86724 -53.116765,-2.01622 -18.569242,-5.54403 -23.142662,-5.80284 -33.639754,-1.9037 -5.875424,2.18242 -9.864152,5.04363 -16.716684,11.99127 -4.95,5.0187 -9.0000001,10.02884 -9.0000001,11.13364 0,1.75174 5.9276921,2.00299 46.3333351,1.96383 25.483334,-0.0247 52.333338,-0.59969 59.666668,-1.27777 z M 252.69513,104.63708 c 12.18267,-3.48651 15.77304,-7.895503 9.63821,-11.835773 -10.19296,-6.546726 -36.19849,-1.77301 -41.19436,7.561863 -1.2556,2.3461 -0.98698,3.2037 1.68353,5.375 2.69471,2.19098 4.59991,2.47691 12.53928,1.88189 5.14899,-0.3859 12.94899,-1.72824 17.33334,-2.98298 z"/></g></symbol></svg>
 
@@ -285,9 +293,16 @@ code{font-size:.95em}
 
 <article class="step you" data-id="s1"><div class="shead"><div class="num">1</div><div><h3>Установите программу</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>5 минут</span><span class="m-you"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>делаете вы</span></div></div></div>
 <p class="lead">Нужна программа на компьютере, хотя бы одна. Сайт в браузере не подойдёт: он не видит файлы на вашем компьютере, а вся работа агента это файлы: правила, примеры, результаты.</p>
+<div class="box"><h4>Как установить программу, если вы никогда этого не делали</h4><ol class="howto">
+<li>Откройте ссылку нужной программы ниже и нажмите кнопку скачивания для своего компьютера (Mac или Windows).</li>
+<li>Скачанный файл появится в папке «Загрузки». Откройте его двойным щелчком.</li>
+<li><b>Mac:</b> откроется окно со значком программы. Перетащите значок в папку «Программы» (Applications). Потом откройте программу из «Программ» или через поиск: <kbd>Cmd</kbd> + <kbd>Пробел</kbd>, напечатайте имя, <kbd>Enter</kbd>. Если Mac спросит «Вы уверены, что хотите открыть?», нажмите «Открыть».</li>
+<li><b>Windows:</b> запустится установщик. Нажимайте «Далее» или «Установить» до конца. Программа появится в меню «Пуск».</li>
+<li>При первом запуске программа попросит войти. Войдите тем же аккаунтом, на котором подписка.</li>
+</ol></div>
 <div class="apps">
-<div class="app"><svg class="logo" aria-hidden="true"><use href="#s-claude"/></svg><b>Claude</b><p>Приложение для компьютера, вкладка Code. <a href="https://claude.ai/download">claude.ai/download</a></p></div>
-<div class="app"><svg class="logo dark" aria-hidden="true"><use href="#s-openai"/></svg><b>Codex</b><p>Приложение для компьютера от OpenAI. <a href="https://openai.com/codex">openai.com/codex</a></p></div>
+<div class="app"><svg class="logo" aria-hidden="true"><use href="#s-claude"/></svg><b>Claude</b><p>Берите его, если ничего ещё не стоит. Скачайте на <a href="https://claude.ai/download">claude.ai/download</a> версию для Mac или Windows и установите как обычную программу. Откройте и войдите в свой аккаунт Claude. Работа с папкой (вкладка Code) есть только на платной подписке: Pro или выше.</p></div>
+<div class="app"><svg class="logo dark" aria-hidden="true"><use href="#s-openai"/></svg><b>Codex</b><p>Приложение от OpenAI, тех, кто делает ChatGPT. Скачайте на <a href="https://openai.com/codex">openai.com/codex</a>, установите, откройте и войдите своим аккаунтом ChatGPT. Для интенсива берите платный тариф ChatGPT: Plus или выше.</p></div>
 <div class="app rec"><svg class="logo orc" aria-hidden="true"><use href="#s-orca"/></svg><b>Orca<span class="tag">рекомендую</span></b><p>Claude и Codex в одном окне. Видно все проекты, справа открывается папка. <a href="https://orca.dev">orca.dev</a> · <a href="https://github.com/stablyai/orca">GitHub</a></p></div>
 </div>
 <div class="orca">
@@ -409,22 +424,60 @@ https://github.com/stablyai/orca (последний выпуск).
 </article>
 
 <article class="step you" data-id="s2"><div class="shead"><div class="num">2</div><div><h3>Создайте папку под своё дело</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>1 минута</span><span class="m-you"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>делаете вы</span></div></div></div>
-<p class="lead">Обычная папка на компьютере, например на рабочем столе. Назовите её по делу, которое хотите отдать ИИ. Название латиницей, без пробелов: <code>moy-montazh</code>, <code>scheta</code>, <code>zayavki-klientov</code>, <code>otzyvy-kafe</code>. Ещё не знаете, какое дело? Назовите <code>moya-komanda</code>, выберем на шаге 5.</p>
+<p class="lead">Обычная папка на компьютере, например в «Документах». Назовите её по делу, которое хотите отдать ИИ. Название латиницей, без пробелов: <code>moy-montazh</code>, <code>scheta</code>, <code>zayavki-klientov</code>, <code>otzyvy-kafe</code>. Ещё не знаете, какое дело? Назовите <code>moya-komanda</code>, выберем на шаге 5.</p>
 <div class="three">
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем латиницей</h4><p>ИИ и скрипты не путаются в путях к файлам.</p></div>
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем одна папка</h4><p>В ней будут жить навыки, примеры, результаты и журнал. ИИ находит всё сам.</p></div>
 <div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Пустую папку. Больше ничего в ней создавать руками не нужно.</p></div>
 </div>
+<div class="box"><h4>Как создать папку</h4>
+<div class="tabs" role="tablist"><button class="tab on" data-os="mac" role="tab" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#s-apple"/></svg>Mac</button><button class="tab" data-os="win" role="tab" aria-selected="false"><svg class="ic" aria-hidden="true"><use href="#s-win"/></svg>Windows</button></div>
+<ol class="howto" data-pane="mac">
+<li>Откройте Finder: значок с улыбающимся лицом внизу экрана, в Dock.</li>
+<li>Слева выберите «Документы».</li>
+<li>Нажмите правой кнопкой мыши на пустое место в окне (на тачпаде: двумя пальцами) и выберите «Новая папка».</li>
+<li>Сразу напечатайте имя, например <code>moy-montazh</code>, и нажмите <kbd>Enter</kbd>. Не успели: нажмите на папку один раз, потом <kbd>Enter</kbd>, и имя можно поменять.</li>
+<li>Запомните, где папка: Документы → <code>moy-montazh</code>. Она понадобится на следующем шаге.</li>
+</ol>
+<ol class="howto" data-pane="win" hidden>
+<li>Откройте Проводник: жёлтая папка на панели задач внизу или клавиши <kbd>Win</kbd> + <kbd>E</kbd>.</li>
+<li>Слева выберите «Документы».</li>
+<li>Нажмите правой кнопкой мыши на пустое место в окне, затем «Создать» → «Папку».</li>
+<li>Сразу напечатайте имя, например <code>moy-montazh</code>, и нажмите <kbd>Enter</kbd>. Не успели: нажмите на папку правой кнопкой, «Переименовать».</li>
+<li>Запомните, где папка: Документы → <code>moy-montazh</code>. Она понадобится на следующем шаге.</li>
+</ol></div>
 <button class="mark">Отметить: сделано</button>
 </article>
 
 <article class="step you" data-id="s3"><div class="shead"><div class="num">3</div><div><h3>Откройте папку в программе</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>1 минута</span><span class="m-you"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>делаете вы</span></div></div></div>
+<p class="lead">ИИ должен работать именно в вашей папке. Тогда он видит её файлы и сам кладёт туда результаты.</p>
 <div class="three">
-<div><h4><svg class="logo" aria-hidden="true"><use href="#s-claude"/></svg>Claude</h4><p>Вкладка Code, затем New, выберите свою папку, режим Local.</p></div>
-<div><h4><svg class="logo" aria-hidden="true"><use href="#s-openai"/></svg>Codex</h4><p>Откройте папку как проект.</p></div>
-<div><h4><svg class="logo" aria-hidden="true"><use href="#s-orca"/></svg>Orca</h4><p>Добавьте папку как проект и откройте в ней Claude или Codex.</p></div>
+<div><h4><svg class="logo" aria-hidden="true"><use href="#s-claude"/></svg>Claude</h4><ol class="howto">
+<li>Откройте Claude. Слева вверху выберите вкладку <b>Code</b> (не Chat).</li>
+<li>Под полем, где пишут текст, есть ряд кнопок. Первая выбирает, где работать: выберите <b>Local</b>, то есть на этом компьютере. Не Cloud и не SSH.</li>
+<li>Рядом кнопка выбора папки. Нажмите её, затем <b>Open folder…</b>, найдите Документы → <code>moy-montazh</code> и нажмите «Открыть».</li>
+<li>Всё, можно писать в поле и отправлять клавишей <kbd>Enter</kbd>.</li>
+</ol></div>
+<div><h4><svg class="logo" aria-hidden="true"><use href="#s-openai"/></svg>Codex</h4><ol class="howto">
+<li>Откройте Codex и войдите аккаунтом ChatGPT.</li>
+<li>Добавьте свою папку как проект: в списке проектов слева есть кнопка добавления проекта или папки. Выберите Документы → <code>moy-montazh</code>.</li>
+<li>Если Codex спрашивает, где работать, выберите <b>Local</b>, на этом компьютере. Не Cloud и не Worktree.</li>
+<li>Начните новый чат в этом проекте и пишите.</li>
+</ol></div>
+<div><h4><svg class="logo" aria-hidden="true"><use href="#s-orca"/></svg>Orca</h4><p>Как открыть папку и запустить в ней Claude или Codex, ИИ рассказал в конце установки Orca (текст на шаге 1, пункт 7). Потеряли: спросите в любом чате «Как в Orca открыть мою папку и запустить в ней Claude?».</p></div>
 </div>
-<p class="warn"><b>Проверка:</b> напишите в чат «Назови путь этой папки». ИИ должен назвать вашу папку. Чужой путь: откройте нужную папку.</p>
+<p class="warn"><b>Не нашли кнопку?</b> Кнопки в программах иногда переезжают. Сделайте снимок экрана: на Mac <kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>4</kbd> и обведите нужную часть, снимок появится на рабочем столе; на Windows <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, снимок скопируется сам. Вставьте или перетащите снимок в любой чат с ИИ, хоть на сайте claude.ai или chatgpt.com, и спросите: «Я новичок. Что мне здесь нажать, чтобы открыть свою папку moy-montazh?». ИИ подскажет по вашему экрану.</p>
+<p class="warn"><b>Проверка:</b> напишите в чат «Назови путь этой папки» и нажмите <kbd>Enter</kbd>. ИИ должен назвать путь, который кончается на имя вашей папки, например <code>…/Documents/moy-montazh</code>. Назвал другую папку: откройте нужную заново.</p>
+<div class="box"><h4>Шпаргалка: как работать в чате. Пригодится на каждом шаге</h4><div class="cheat">
+<div><b>Скопировать текст из рамки:</b> кнопка «Скопировать» в углу рамки. <b>Вставить в чат:</b> нажмите в поле для текста, затем <kbd>Cmd</kbd> + <kbd>V</kbd> на Mac или <kbd>Ctrl</kbd> + <kbd>V</kbd> на Windows. <b>Отправить:</b> <kbd>Enter</kbd>. Новая строка без отправки: <kbd>Shift</kbd> + <kbd>Enter</kbd>.</div>
+<div><b>«Новый чат»:</b> в Claude кнопка «+ New» слева или <kbd>Cmd</kbd> + <kbd>N</kbd> (Windows: <kbd>Ctrl</kbd> + <kbd>N</kbd>). В Codex «New chat». Под полем для текста проверьте, что выбрана ваша папка. <b>«В том же чате»:</b> ничего не нажимайте, пишите в этом же окне.</div>
+<div><b>Программа спрашивает разрешение</b> (Allow, «Разрешить», Accept): это ИИ хочет создать файл или выполнить действие в вашей папке. Нажимайте «Разрешить». Если вопрос про что-то вне вашей папки или про пароль, лучше спросите ИИ, зачем это.</div>
+<div><b>Приложить файл или снимок экрана:</b> перетащите его мышкой в поле для текста. В Claude ещё есть кнопка «+» рядом с полем.</div>
+<div><b>ИИ долго думает:</b> это нормально, бывает несколько минут. Ждите, пока ответ не закончится. <b>Ответ оборвался или вышла ошибка:</b> напишите «продолжай». <b>Закончился лимит:</b> программа скажет, когда можно продолжить.</div>
+<div><b>Посмотреть, что ИИ создал:</b> откройте свою папку в Finder или Проводнике. Файлы <code>.md</code> это обычный текст: открываются в TextEdit или Блокноте. Файлы <code>.html</code> открываются двойным щелчком в браузере. Или спросите в чате: «Покажи, что в файле …».</div>
+<div><b>Непонятный ответ:</b> напишите «Объясни проще, по-русски, я новичок». <b>Слова в квадратных скобках</b> <code>[вот так]</code> в текстах ниже сотрите вместе со скобками и напишите своё.</div>
+<div><b>Застряли на любом шаге:</b> снимок экрана в чат и вопрос «Что мне сейчас сделать?». Спрашивать ИИ можно о чём угодно, он для этого и нужен.</div>
+</div></div>
 <button class="mark">Отметить: сделано</button>
 </article>
 
@@ -461,7 +514,7 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-checkc"/></svg>Как проверить</h4><p>Новый чат, напишите «Какие навыки лежат в папке?». ИИ должен назвать все восемь.</p></div>
 <div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Папку <code>navyki</code> с восемью помощниками и файлы <code>AGENTS.md</code>, <code>CLAUDE.md</code>.</p></div>
 </div>
-<p class="warn"><b>Не получилось?</b> Назвал не все: отправьте текст ещё раз, он поставит недостающее без дублей. Не скачивается: на странице комплекта нажмите Code, затем Download ZIP, распакуйте и допишите в конец текста строку «Комплект уже скачан: путь к папке».</p>
+<p class="warn"><b>Не получилось?</b> Назвал не все: отправьте текст ещё раз, он поставит недостающее без дублей. Не скачивается: скачайте архив сами по ссылке <a href="https://github.com/evgeniy2311/Terra-Intensiv/archive/refs/heads/main.zip">main.zip</a>, откройте его двойным щелчком, чтобы распаковать, и допишите в конец текста строку «Комплект уже скачан: путь к папке». Как узнать путь: на Mac нажмите на распакованную папку правой кнопкой, зажмите Option и выберите «Скопировать путь до…»; на Windows зажмите Shift, нажмите на папку правой кнопкой, «Копировать как путь». Потом вставьте путь после двоеточия.</p>
 <button class="mark">Отметить: сделано</button>
 </article>
 </div></section>
@@ -476,7 +529,7 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Начать с дела, где есть исходные данные и понятно, как проверить результат. Участок это дело целиком: не «писать текст», а «от новости до готового текста».</p></div>
 <div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Файл <code>itog-vybora-uchastka.md</code>: основное дело и запасное, сколько часов и денег оно забирает. Выбираете вы.</p></div>
 </div>
-<p class="warn"><b>Совет:</b> отвечайте голосом, длинно и сбивчиво, ИИ разберётся. Разговор прервался: новый чат, та же фраза, ИИ продолжит с того же места.</p>
+<p class="warn"><b>Совет:</b> отвечайте голосом, длинно и сбивчиво, ИИ разберётся. Голосом через Handy (шаг 1): нажмите в поле для текста, затем <kbd>Option</kbd> + <kbd>Пробел</kbd> на Mac или <kbd>Ctrl</kbd> + <kbd>Пробел</kbd> на Windows, говорите, нажмите ещё раз, проверьте текст и отправьте. Разговор прервался: новый чат, та же фраза, ИИ продолжит с того же места.</p>
 <button class="mark">Отметить: сделано</button>
 </article>
 
@@ -488,12 +541,14 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Чтобы каждый новый чат сам находил правила, примеры и задачи и не спрашивал вас заново. Данные из 1С, CRM, Telegram для начала выгрузите файлом.</p></div>
 <div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><div class="folders"><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>kontekst</code><span>правила: тон, что нельзя</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>obrazcy</code><span>хорошие и плохие образцы</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>vhod</code><span>что приходит в работу</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>vyhod</code><span>готовые результаты</span><code><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>navyki</code><span>навыки</span><code><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>zhurnal.md</code><span>журнал работы</span></div></div>
 </div>
+<p class="warn"><b>Как перетащить файл в чат:</b> откройте рядом папку с файлом в Finder или Проводнике, зажмите файл мышкой и отпустите над полем для текста. Можно несколько файлов сразу. Потом нажмите <kbd>Enter</kbd>.</p>
 <p class="warn"><b>Личные данные:</b> скажите «Замаскируй персональные данные». Папки для сотрудников появятся позже, на шаге 12.</p>
 <button class="mark">Отметить: сделано</button>
 </article>
 
 <article class="step" data-id="s7"><div class="shead"><div class="num">7</div><div><h3>Раскладываем процесс на шаги</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>20-30 минут</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6"/><circle cx="25.9" cy="3.5" r="2.6"/><circle cx="31.5" cy="3.5" r="2.6"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 3 из 8 · разобрать процесс</span></div></div></div>
-<p class="lead"><b>Сначала диктофон.</b> 10-20 минут расскажите, как устроена работа: что приходит, что вы с этим делаете, откуда что берёте, какой результат нужен. Можно сбивчиво. Потом одним сообщением:</p>
+<p class="lead"><b>Сначала диктофон.</b> 10-20 минут расскажите, как устроена работа: что приходит, что вы с этим делаете, откуда что берёте, какой результат нужен. Можно сбивчиво. Удобнее всего надиктовать через Handy в Заметки (Mac) или Блокнот (Windows), а потом скопировать весь текст.</p>
+<p class="lead">Дальше: новый чат, вставьте текст из рамки, поставьте курсор сразу после двоеточия в «Мой процесс:» и вставьте свою надиктовку (<kbd>Cmd</kbd> + <kbd>V</kbd> или <kbd>Ctrl</kbd> + <kbd>V</kbd>). Отправьте всё одним сообщением:</p>
 <div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Вы отправляете в новый чат, после двоеточия ваша надиктовка</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Разбери мой процесс.
 Мой процесс: </pre></div></div>
 <div class="three">
@@ -514,7 +569,7 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 <article class="step you" data-id="s8"><div class="shead"><div class="num">8</div><div><h3>Соберите 9 примеров на один навык</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>перед шагом 4 из 8</span></div></div></div>
 <div class="three">
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Сколько и зачем</h4><ul><li>1 чтобы собрать навык;</li><li>3 на калибровки;</li><li>5 на проверку, с трудными случаями: где данных не хватает или задача слабая.</li></ul></div>
-<div><h4><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Куда положить</h4><p>В папку <code>vhod/zapas</code>, пронумеруйте: <code>primer-01</code>, <code>primer-02</code>… Нет своих: новый чат, «Смоделируй ещё примеры для vhod/zapas».</p></div>
+<div><h4><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Куда положить</h4><p>В папку <code>vhod/zapas</code>, пронумеруйте: <code>primer-01</code>, <code>primer-02</code>… Нет своих: новый чат, «Смоделируй ещё примеры для vhod/zapas». Свои проще всего перетащить в чат и написать «Положи это в vhod/zapas как следующие примеры».</p></div>
 <div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Главное правило</h4><p>Каждый пример идёт в работу один раз. Проверять на том же примере, на котором учили, бесполезно.</p></div>
 </div>
 <button class="mark">Отметить: сделано</button>
@@ -526,6 +581,7 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 Прочитай всё, что относится к этой задаче, в kontekst. Если нужных данных нет,
 скажи, чего не хватает, и не выдумывай.
 Готовый результат сохрани файлом в vyhod.</pre></div></div>
+<p class="warn"><b>Что писать в скобках:</b> своими словами, что должно получиться, например «ответ клиенту на заявку с ценой и временем записи». Скобки сотрите.</p>
 <p class="lead">2. Правьте 3-4 круга, как нового сотрудника: «Нужен хук в начале», «Концовка обрывается», «Так не говорят, проще». Говорите словами, что не так и почему.</p>
 <div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>3. Результат устроил. В том же чате, не в новом</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Сделай из этого навык</pre></div></div>
 <div class="three">
@@ -545,7 +601,7 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем новый чат</h4><p>В новом чате ИИ знает только то, что записано в навыке. Сразу видно, что в навык попало, а что осталось в старом разговоре.</p></div>
 <div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Навык с новыми правилами. Потом «Калибровка 2» и «Калибровка 3», каждая в новом чате. Каждый раз берётся новый пример.</p></div>
 </div>
-<p class="warn"><b>Чиним навык, а не результат.</b> Поправленный руками результат ничему не учит.</p>
+<p class="warn"><b>Чиним навык, а не результат.</b> Поправленный руками результат ничему не учит. После «Что не так:» напишите одну проблему и почему это плохо, например «Что не так: слишком длинно, клиент не дочитает».</p>
 <button class="mark">Отметить: сделано</button>
 </article>
 
@@ -556,6 +612,7 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Это экзамен. Честная остановка («данных не хватает, решайте вы») тоже хороший результат: хуже, если бы навык выдумал.</p></div>
 <div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>В <code>zhurnal.md</code> строку «Итог проверки». 3 из 5 хороших и больше: навык годен. Меньше: «Обнови навык…» и новая серия.</p></div>
 </div>
+<p class="warn"><b>Как называется шаг:</b> откройте в папке файл <code>kontekst/00-process.md</code>, там все шаги. <b>Пять чатов сразу:</b> нажмите «Новый чат» пять раз и в каждом отправьте свою фразу с номером 1, 2, 3, 4, 5.</p>
 <p class="warn"><b>Нужен навык для следующего шага?</b> Повторите шаги 8-11. Его вход это результат прошлого навыка из <code>vyhod</code>.</p>
 <button class="mark">Отметить: сделано</button>
 </article>
@@ -586,7 +643,7 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 </article>
 
 <article class="step" data-id="s14"><div class="shead"><div class="num">14</div><div><h3>Проверяем сотрудника на целых задачах</h3><div class="meta"><span><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>2 новых чата</span><span><svg class="meter" viewBox="0 0 46 7" aria-hidden="true"><circle cx="3.5" cy="3.5" r="2.6" class="f"/><circle cx="9.1" cy="3.5" r="2.6" class="f"/><circle cx="14.7" cy="3.5" r="2.6" class="f"/><circle cx="20.3" cy="3.5" r="2.6" class="f"/><circle cx="25.9" cy="3.5" r="2.6" class="f"/><circle cx="31.5" cy="3.5" r="2.6" class="f"/><circle cx="37.1" cy="3.5" r="2.6"/><circle cx="42.7" cy="3.5" r="2.6"/></svg>шаг 6 из 8</span></div></div></div>
-<p class="lead">Положите настоящие задачи в <code>vhod</code>. Одна задача сотрудника проходит через все его шаги по порядку. Имя должности своё.</p>
+<p class="lead">Положите настоящие задачи в <code>vhod</code>: откройте папку <code>vhod</code> внутри своей папки в Finder или Проводнике и скопируйте туда файлы задач. Одна задача сотрудника проходит через все его шаги по порядку. Имя должности своё.</p>
 <div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Пробный прогон: новый чат, сотрудник берёт 2 задачи подряд</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Редакция, пробный прогон</pre></div></div>
 <div class="say"><div class="who"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Потом зачётный: ещё один новый чат, 5 задач подряд</div><div class="bubble short"><button class="copy">Скопировать</button><pre>Редакция, зачётный прогон</pre></div></div>
 <div class="three">
@@ -612,7 +669,7 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 <div class="three">
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>В первый раз ИИ проверит, что сотрудник нанят, и допишет правила работы командой в <code>AGENTS.md</code>, сохранив копию. Потом спросит режим: спрашивать по каждому пункту или чинить самому, что может. Проверит, кто что берёт и отдаёт, нет ли разрывов, и согласует передачи через папку дела. Перед правками сделает копию в <code>arhiv</code>.</p></div>
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Важно</h4><p>«Налади команду» сам никого не запускает. Он готовит команду и в конце пишет вам готовую фразу для первого сотрудника. Первое дело запускаете вы, это следующий шаг.</p></div>
-<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Схему процесса <code>SHEMA-PROCESSA.html</code> и карту команды <code>KARTA-KOMANDY.md</code> с фразами запуска ролей.</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Схему процесса <code>SHEMA-PROCESSA.html</code> (откройте двойным щелчком, она покажется в браузере) и карту команды <code>KARTA-KOMANDY.md</code> с фразами запуска ролей.</p></div>
 </div>
 <p class="warn"><b>Чем заканчивается:</b> «Карта команды готова. Сам я никого не запускаю. Открой новый чат и вставь: <i>«Разведчик, пробный прогон»</i>». Эту фразу копируете на следующем шаге. Потеряли её: она же лежит в <code>KARTA-KOMANDY.md</code>.</p>
 <button class="mark">Отметить: сделано</button>
@@ -648,7 +705,7 @@ nanyat-sotrudnika, mehanik, naladit-komandu, pokazat-dela.
 <div class="three">
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Что произойдёт</h4><p>ИИ прочитает журнал и папки дел и нарисует экран: каждое дело строкой, по шагам видно, где оно сейчас. Отдельно: сколько дел дошло до конца и сколько без ваших рук. Нужен Python 3 на компьютере, нет его: ИИ предложит снимок.</p></div>
 <div><h4><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>Зачем</h4><p>Одним взглядом видно, что готово, где застряло и кому нужны вы. Много дел встало на одном шаге: чините этот шаг или его навык.</p></div>
-<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Экран <code>dashboard/index.html</code>. Сам не обновляется, свежий: «Обнови дашборд».</p></div>
+<div class="get"><h4><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Получите</h4><p>Экран <code>dashboard/index.html</code>: откройте его двойным щелчком в своей папке, он покажется в браузере. Сам не обновляется, свежий: «Обнови дашборд».</p></div>
 </div>
 <button class="mark">Отметить: сделано</button>
 </article>
